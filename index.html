@@ -33,7 +33,7 @@ var CONFIG = {
     { naam: 'Menno Avezaat',         ma: 'kantoor', di: 'kantoor', wo: 'kantoor', do: 'kantoor', vr: 'kantoor' },
     { naam: 'Mitchell Hop',          ma: 'kantoor', di: 'kantoor', wo: 'kantoor', do: 'kantoor', vr: 'kantoor' },
     { naam: 'Patrick Verschoor',     ma: 'kantoor', di: 'extern',  wo: 'extern',  do: 'extern',  vr: 'extern' },
-    { naam: 'Claire Abma-Hielckert', ma: 'kantoor', di: 'kantoor', wo: 'kantoor', do: 'kantoor', vr: 'kantoor', tijd: '8–13 u' },
+    { naam: 'Claire Abma-Hielckert', ma: 'kantoor', di: 'kantoor', wo: 'kantoor', do: 'kantoor', vr: 'kantoor' },
     { naam: 'Tanja Renkas',          ma: 'kantoor', di: 'kantoor', wo: 'kantoor', do: 'kantoor', vr: 'vrij' }
   ],
 
@@ -131,13 +131,14 @@ h2:before{content:'';width:.55rem;height:.55rem;margin-right:.6rem;background:va
 .rain .bars i{flex:1;margin-right:2px;background:var(--blue);min-height:2px}
 .rain .bars i.z{background:#D9D8D3}
 .rain .axis{display:flex;justify-content:space-between;color:var(--mute);font-size:.78rem;margin-top:.2rem;font-family:'JetBrains Mono',Consolas,monospace}
-.fc{display:grid;grid-template-columns:4.6rem 2.2rem 1fr auto;grid-column-gap:.7rem;align-items:center;padding:.2rem 0;border-top:1px solid var(--line);font-size:1.05rem}
-.fc svg{width:2.2rem;height:2.2rem}
+.fcs{flex:1 1 0;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:space-evenly}
+.fc{flex:none;display:grid;grid-template-columns:2.4rem 1.8rem 3.4rem 1fr auto;grid-column-gap:.7rem;align-items:center;padding:.15rem 0;border-top:1px solid var(--line);font-size:1.05rem}
+.fc svg{width:1.8rem;height:1.8rem}
 .fc .rng{position:relative;height:.4rem;background:var(--soft)}
 .fc .rng i{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,var(--blue),var(--amber))}
 .fc .t{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mute)}
 .fc .t b{color:var(--ink)}
-.fc .p{color:var(--blue);font-size:.82rem;display:block}
+.fc .p{color:var(--blue);font-size:.9rem;white-space:nowrap}
 .count{display:flex;align-items:baseline;margin-bottom:.9rem}
 .count .big{font-family:'Inter Tight',Arial,sans-serif;font-size:5rem;font-weight:300;line-height:.85;letter-spacing:-.04em;margin-right:.8rem}
 .count span{font-size:1.3rem;font-weight:500}
@@ -438,16 +439,21 @@ h2:before{content:'';width:.55rem;height:.55rem;margin-right:.6rem;background:va
     }
 
     var lo = Math.min.apply(null, dl.temperature_2m_min.slice(1)), hi = Math.max.apply(null, dl.temperature_2m_max.slice(1)), sp = Math.max(1, hi - lo);
+    html += '<div class="fcs">';
     for (var k = 1; k < dl.time.length; k++) {
       var p = dl.time[k].split('-'), dd = new Date(+p[0], +p[1] - 1, +p[2]);
       var mn = dl.temperature_2m_min[k], mxx = dl.temperature_2m_max[k], code = WMO[dl.weather_code[k]] || ['', 'cloud'];
-      html += '<div class="fc"><div>' + (k === 1 ? 'Morgen' : DAG[dd.getDay()].slice(0, 2)) +
-        (dl.precipitation_probability_max[k] >= 30 ? '<span class="p">' + dl.precipitation_probability_max[k] + '% regen</span>' : '') + '</div>' +
+      html += '<div class="fc"><div>' + DAG[dd.getDay()].slice(0, 2) + '</div>' +
         icon(code[1], false) +
+        '<span class="p">' + (dl.precipitation_probability_max[k] >= 20 ? dl.precipitation_probability_max[k] + '%' : '') + '</span>' +
         '<div class="rng"><i style="left:' + ((mn - lo) / sp * 100) + '%;right:' + ((hi - mxx) / sp * 100) + '%"></i></div>' +
         '<div class="t">' + Math.round(mn) + '° / <b>' + Math.round(mxx) + '°</b></div></div>';
     }
+    html += '</div>';
     $('weather').innerHTML = html;
+    // rijen die niet helemaal passen weglaten
+    var box = $('weather').querySelector('.fcs'), rows = box ? box.querySelectorAll('.fc') : [];
+    for (var q = rows.length - 1; q > 0 && box.scrollHeight > box.clientHeight + 1; q--) rows[q].parentNode.removeChild(rows[q]);
     $('weather').setAttribute('data-ok', '1');
   }
 
